@@ -1,0 +1,22 @@
+{
+  "name": "motoswap-liquidity-locker",
+  "version": "3.0.0",
+  "private": true,
+  "description": "MotoSwap LP Liquidity Locker — OP_NET Testnet",
+  "workspaces": [
+    "frontend",
+    "contract"
+  ],
+  "scripts": {
+    "dev":          "npm run dev --workspace=frontend",
+    "build":        "npm run build --workspace=frontend",
+    "build:contract": "npm run build --workspace=contract",
+    "deploy:contract": "npm run deploy --workspace=contract",
+    "preview":      "npm run preview --workspace=frontend",
+    "lint":         "npm run lint --workspace=frontend"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm":  ">=9.0.0"
+  }
+}

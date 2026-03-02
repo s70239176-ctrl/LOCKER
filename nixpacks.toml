@@ -1,0 +1,15 @@
+# nixpacks.toml — Fine-tune the Railway/Nixpacks build pipeline
+# Railway uses Nixpacks to auto-detect and build the app.
+# This file overrides defaults for our monorepo structure.
+
+[phases.setup]
+nixPkgs = ["nodejs_20", "npm-9_x"]
+
+[phases.install]
+cmds = ["cd frontend && npm ci --prefer-offline"]
+
+[phases.build]
+cmds = ["cd frontend && npm run build"]
+
+[start]
+cmd = "cd frontend && npx vite preview --host 0.0.0.0 --port ${PORT:-3000}"

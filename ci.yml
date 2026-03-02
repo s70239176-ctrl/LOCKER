@@ -1,0 +1,82 @@
+name: CI / Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Frontend build check ────────────────────────────────────────────────────
+  frontend:
+    name: Frontend — Build & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+        env:
+          # Use placeholder values so the build succeeds without real addresses
+          VITE_LOCKER_ADDRESS:     bc1p_CI_PLACEHOLDER
+          VITE_MOTOSWAP_FACTORY:   bc1p_CI_PLACEHOLDER
+          VITE_MOTOSWAP_ROUTER:    bc1p_CI_PLACEHOLDER
+          VITE_MOTOCHEF:           bc1p_CI_PLACEHOLDER
+          VITE_PAIR_MOTO_PILL:     bc1p_CI_PLACEHOLDER
+          VITE_PAIR_MOTO_BTC:      bc1p_CI_PLACEHOLDER
+          VITE_PAIR_PILL_BTC:      bc1p_CI_PLACEHOLDER
+          VITE_TOKEN_MOTO:         bc1p_CI_PLACEHOLDER
+          VITE_TOKEN_PILL:         bc1p_CI_PLACEHOLDER
+          VITE_NETWORK:            testnet
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          retention-days: 7
+
+  # ── Contract build check ────────────────────────────────────────────────────
+  contract:
+    name: Contract — AssemblyScript Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: contract/package-lock.json
+
+      - name: Install dependencies
+        working-directory: contract
+        run: npm ci
+
+      - name: Build WASM
+        working-directory: contract
+        run: npm run build
+
+      - name: Upload WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-wasm
+          path: contract/dist/
+          retention-days: 30
